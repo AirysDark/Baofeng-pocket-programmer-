@@ -1,0 +1,9 @@
+# Arduino CLI / IDE build outputs
+build/
+*.elf
+*.hex
+*.eep
+*.map
+*.o
+*.d
+.DS_Store
