@@ -1,0 +1,39 @@
+name: Arduino firmware build
+
+on:
+  push:
+    paths:
+      - "firmware/**"
+      - ".github/workflows/arduino.yml"
+  pull_request:
+    paths:
+      - "firmware/**"
+      - ".github/workflows/arduino.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  compile-mega:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Install Arduino CLI
+        uses: arduino/setup-arduino-cli@v2
+
+      - name: Configure Arduino CLI
+        run: arduino-cli config init
+
+      - name: Install AVR core
+        run: |
+          arduino-cli core update-index
+          arduino-cli core install arduino:avr
+
+      - name: Compile firmware for Mega 2560
+        run: >-
+          arduino-cli compile
+          --fqbn arduino:avr:mega
+          firmware/BaofengPocketProgrammer
