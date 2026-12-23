@@ -27,7 +27,7 @@ public:
 
 private:
   uint8_t _cs, _dc, _rst, _rotation;
-  uint16_t _width, _height;
+  uint16_t _width, _height, _nativeWidth, _nativeHeight;
   Panel _panel;
   bool _ready;
   void command(uint8_t value);
