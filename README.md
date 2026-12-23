@@ -25,9 +25,28 @@ For a Mega 2560-compatible board, the default configuration uses:
 
 **Do not connect audio-jack pins based only on an assumed pinout.** Confirm the exact UV-10R variant and cable with reliable documentation and a multimeter. Never apply supply voltage to radio audio/data pins. If using a 5 V MCU, provide suitable level shifting on the MCU-to-radio data line; a divider is not a substitute for verifying the interface's electrical requirements. Do not connect or bridge PTT-related contacts.
 
-## Display support
+## Original graphics engine: PocketGFX
 
-The exact touchscreen controller and touch interface have not been specified yet. The current firmware provides a compilable serial diagnostic interface and separates UI logic so a display driver can be added once the hardware is identified. No touchscreen pinout is guessed.
+`firmware/BaofengPocketProgrammer/PocketGFX.h` and `.cpp` contain an original, framebuffer-free SPI TFT graphics layer. It does not depend on Adafruit_GFX or another graphics package. It streams drawing operations to the panel so it can work within the small SRAM budget of an ATmega328P-class board.
+
+Implemented primitives: RGB565 colors, pixel, horizontal/vertical line, arbitrary line, outline/fill rectangle, outline/fill circle, rotation, and a compact 3x5 uppercase/digit/punctuation font. It includes preliminary ST7796 and ILI9488 initialization profiles; these are **experimental profiles**, not verified against every 35002 V1.2 hardware revision. ILI9488 SPI panels commonly use 18-bit pixel transfers, while ST7796 is configured here for RGB565.
+
+Example integration (after confirming controller and safe signal levels):
+
+```cpp
+#include "PocketGFX.h"
+PocketGFX display(/* CS */ 10, /* DC */ 9, /* RESET */ 8);
+
+void setup() {
+  display.begin(PocketGFX::PANEL_ST7796, 320, 480); // select only after controller ID is verified
+  display.fillScreen(0x0000); // black
+  display.fillRect(12, 12, 296, 48, 0x001F); // blue header
+  display.drawText(20, 25, "POCKET PROGRAMMER", 0xFFFF, 2, 0x001F);
+}
+void loop() {}
+```
+
+The screen driver and touch driver are intentionally separate. The exact 40-pin connector pinout, fitted LCD controller, touch controller, backlight circuit, and 5 V-to-3.3 V requirements must be verified before wiring or enabling this in the main application. The current application still uses its serial diagnostic menu until that hardware mapping is confirmed. The MAX board variant also needs confirmation: the existing firmware configuration currently targets a Mega 2560-compatible board, which is not interchangeable with an ATmega328P Uno-style MAX.
 
 ## Build
 
