@@ -3,9 +3,6 @@
 
 namespace {
 const uint16_t BLACK = 0x0000;
-const uint8_t FONT_3X5[][3] PROGMEM = {
-  {0x1F,0x11,0x1F}, {0x00,0x00,0x00}, // 0, 1 assigned below by lookup table
-};
 struct Glyph { char c; uint8_t col[3]; };
 const Glyph FONT[] PROGMEM = {
  {' ',{0,0,0}}, {'-',{0x04,0x04,0x04}}, {'.',{0,0x10,0}},
@@ -36,7 +33,7 @@ uint8_t glyphColumn(char c, uint8_t column) {
 
 PocketGFX::PocketGFX(uint8_t csPin, uint8_t dcPin, uint8_t resetPin, uint8_t rotation)
 : _cs(csPin), _dc(dcPin), _rst(resetPin), _rotation(rotation & 3),
-  _width(320), _height(480), _panel(PANEL_ST7796), _ready(false) {}
+  _width(320), _height(480), _nativeWidth(320), _nativeHeight(480), _panel(PANEL_ST7796), _ready(false) {}
 
 void PocketGFX::resetPanel() {
   digitalWrite(_cs, HIGH);
@@ -57,7 +54,7 @@ void PocketGFX::data(uint8_t value) {
 void PocketGFX::data16(uint16_t value) { data((uint8_t)(value >> 8)); data((uint8_t)value); }
 
 bool PocketGFX::begin(Panel panel, uint16_t width, uint16_t height) {
-  _panel = panel; _width = width; _height = height; _ready = false;
+  _panel = panel; _nativeWidth = width; _nativeHeight = height; _ready = false;
   pinMode(_cs, OUTPUT); pinMode(_dc, OUTPUT); pinMode(_rst, OUTPUT);
   digitalWrite(_cs, HIGH); digitalWrite(_dc, HIGH);
   SPI.begin(); resetPanel();
@@ -114,6 +111,8 @@ void PocketGFX::initILI9488() {
 }
 void PocketGFX::setRotation(uint8_t rotation) {
   _rotation = rotation & 3;
+  _width = (_rotation & 1) ? _nativeHeight : _nativeWidth;
+  _height = (_rotation & 1) ? _nativeWidth : _nativeHeight;
   command(0x36);
   const uint8_t madctl[] = {0x48,0x28,0x88,0xE8};
   data(madctl[_rotation]);
